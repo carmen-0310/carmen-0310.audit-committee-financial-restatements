@@ -1,0 +1,909 @@
+---
+title: "Audit Committees and Financial Reporting Quality"
+author: "Group 22 - Cheung Nga Man, Lam Ching Tin"
+date: "2026-12-18"
+output:
+  html_document:
+    toc: true
+    toc_depth: '3'
+    df_print: paged
+  pdf_document:
+    toc: true
+    toc_depth: 3
+    latex_engine: xelatex
+    extra_dependencies: dcolumn
+fontsize: 11pt
+linestretch: 1.5
+header-includes:
+- \usepackage{float}
+- \floatplacement{figure}{H}
+---
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+library(dplyr)
+library(knitr)
+library(stargazer)
+library(psych)
+library(stringdist)
+library(tidyverse)
+library(haven)
+library(lubridate)
+library(data.table)
+library(ggplot2)
+library(forcats)
+library(scales)
+library(kableExtra)
+```
+
+\newpage
+
+# 1. Abstract
+This study aims to explore the relationship between different characteristics of audit committee and the likelihood a restatement is made. Another interested relationship is the association of the frequency of restatements and audit committee quality, with stock price changes following restatements. Overall, this study reveals that among different characteristics of audit committee, only audit committee busyness and audit committee tenure has an impact on the likelihood of restatements. Also, there seems to be no negative relationship for the frequency of restatements and audit committee quality, with the post-restatements price changes.
+
+\newpage
+
+# 2. Introduction
+Financial reporting is important in promoting transparency, assurance and reliable decision-making in capital markets. As creditors, investors and other stakeholders may use information of financial position, performance and prospects derived from financial statements, so financial statements’ reliability is essential to reduce information asymmetry between company management and external stakeholders. Moreover, financial reporting failures and financial restatements have been persistent concerns. As the latter reveals that previously issued financial statements has included material misstatements, no matter due to error or fraud, and misapplications of accounting standards, internal control weakness, or any unusual conditions that require subsequent substantive correction. Apart from the cause, the adverse impacts of financial restatements are also significant. Financial restatement undermines the credibility of financial information and creates uncertainty about a firm’s financial condition. Research has stated that restatement announcements will lead to negative market reactions, which indicates that investors regard these events as unfavorable signals about the reliability of previously reported information (Palmrose, Richardson, & Scholz, 2004). Therefore, identifying the governance characteristics associated with financial restatement is essential to understand how firms maintain financial reporting quality.\
+
+Within the principal internal governance mechanisms, audit committees are responsible for overseeing financial reporting. They review financial disclosures, monitor internal controls and communicate with external auditors. Under SEC rules, audit committee members must satisfy heightened independence requirements beyond those imposed on other directors. However, presence of audit committee does not guarantee an effective monitoring as characteristics of individual members also matters. Therefore, this study examines three dimensions of audit committee quality, which are, independence, busyness and tenure. Independence concerns the ability of committee members to exercise objective judgement free from undue influence. Busyness reflects the extent of members outside board commitments, which put constraints on time and attention available for oversight. Tenure is the length of time and leads to diverse implications, longer serving members accumulate firm-specific knowledge that may improve monitoring, but extended tenure may also foster familiarity with management, the familiarity threat may compromise objectivity. This study considers the associations of independence, busyness and tenure with financial reporting quality.\
+
+In this study, the first objective is to investigate the association between audit committee characteristics and the likelihood of financial restatement. Specifically, this study examines whether greater audit committee independence is associated with a lower likelihood of restatement, while higher audit committee busyness and longer tenure are associated with a greater likelihood of restatement. By considering these audit committee characteristics individually and jointly, the analysis identifies which aspects of committee composition are most closely related to reporting outcomes.\
+
+Beyond the occurrence of financial restatements, the second objective is to investigate the relationship between financial restatements and stock price changes. This study examines whether firms experiencing more frequent financial restatements tend to exhibit more negative stock price changes. Also, this study investigates whether audit committee quality is associated with differences in stock market reactions to financial restatements. Such disclosures may prompt investors to reassess the credibility of financial information and the effectiveness of corporate governance. However, stock price movements may vary, depending on firm-specific characteristics and the operating internal control quality.\
+
+To address these two objectives, this study combines information from three databases. Audit committee characteristics are obtained from ISS Directors (US), restatement information from Audit Analytics – Financial Restatements, firm-level accounting data from Compustat Fundamentals Annual. For Hypothesis 1, logistic regression models are employed to examine the association between audit committee characteristics and financial restatement likelihood, with firm-specific factors treated as control variables. For Hypothesis 2, stock price percentage changes are calculated using available stock price information associated with financial restatements. Descriptive analysis is conducted to examine restatement frequency and stock price changes, followed by ordinary least squares (OLS) regression analysis to investigate whether audit committee quality is associated with differences in stock price performance. All analysis, except the descriptive analysis for restatement frequency and the corresponding stock price changes, draws on data covering fiscal years from 2007 to 2025, subject to availability of observations across the respective databases.\
+
+The structure of this study will be divided into several parts. First, it examines audit committee independence, busyness and tenure within a common empirical framework, allowing their respective associations with financial restatement likelihood to be assessed. Second, the association between financial restatements and stock price changes is examined, to provide further insights into the potential market consequences of financial reporting failures. Therefore, the findings may offer practical insights for board of directors, shareholders and regulators when evaluating audit committee composition and monitoring effectiveness. The remaining of this report is organized as follows. Section 3 reviews the relevant literature and develops the research main hypotheses and respective sub-hypotheses. Section 4 describes the data sources, variable measurements and empirical methodologies. Section 5 presents and discusses the empirical findings. Section 6 summarize the main findings, consider their practical implications and discusses the limitations of the study and potential directions of future research.
+
+\newpage
+
+# 3. Hypothesis Developed from Literature Review
+
+## 3.1 Audit Committee Quality
+Audit committee is the board body which is responsible for overseeing the financial reporting process, internal controls and the external audit. According to the regulatory framework such as SEC, audit committee members are required to meet heightened independence standards to ensure objective oversight (Audit Committee Role Guide, 2025). However, according to ACCA, there is a lack of standardized benchmarks to measure audit committee performance (ACCA, 2014). Therefore, independence, busyness, and tenure can be used to serve as critical indicators of an audit committee’s ability to mitigate financial restatements and enhance oversight effectiveness. The following analysis synthesizes peer-reviewed findings to substantiate the claims regarding these three dimensions, offering precise citations for integration into academic discourse.
+
+### 3.1.1 Audit Committee Independence
+Audit committee independence is a typical foundation element of effective corporate governance. Directors are independent when they are free of any relationship that could materially interfere with their independent judgement (Quevedo, 2025). Agency theory posits that independent directors are less susceptible to management influence, thereby strengthening oversight. Studies have shown that higher levels of audit committee independence correlates to improvement in financial reporting quality and a significant negative correlation with the occurrence of restatement, compared to those with affiliated members (Abbott et al., 2004). This finding aligns with the broader consensus that it is necessary to perform independent oversight, serving as a crucial check against managerial opportunism and aggressive accounting practices (Klein, 2002).
+
+Moreover, firms with more independent audit committees exhibit lower levels of earning management (Klein, 2002), which shows that independence enhances the audit committee’s capacity to constrain opportunistic behavior. A meta-analysis confirms this positive association between independence and reporting quality, suggesting that independent oversight effectively constrains managerial opportunism (Pomeroy & Thornton, 2008). Therefore, we predict H1a: audit committee independence is negatively associated with the likelihood of restatement.
+
+### 3.1.2 Audit Committee Busyness
+The impact of audit committee busyness is defined by the number of outside directorships held by members. The busyness hypothesis argues that directors who serve multiple boards face time constraints and attention deficits, which would impair their monitoring capabilities (Fich & Shivdasani, 2006). In contrast, some people stressed that multiple directorships reflect valuable experience and reputation (Bhuiyan et al., 2024). However, study shows that busy audit committees are more likely to engage in financial restatements (Bhuiyan et al., 2024b). Time demands of multiple board commitments detract from rigorous oversight. Due to the detail intensive work nature of audit committee work, we expect that the busyness hypothesis dominates. Therefore, we predict H1b: audit committee busyness is positively associated with the likelihood of restatement.
+
+### 3.1.3 Audit Committee Tenure
+The effect of audit committee tenure on financial reporting quality is theoretically uncertain. Some people state that longer-serving directors who accumulate firm-specific knowledge and a deeper understanding of internal controls, are having higher ability to identify irregularities (Rahman, 2019). While some oppositions argue that prolonged tenure can compromise independence due to the development of close relationships with management, especially with key executives who are able to impact business decisions. To support this view, Nipper finds that longer-tenured audit committee chairs are associated with higher earnings management (Nipper, 2021), and Quevedo provides recent evidence that long-tenured independent directors are associated with less effective monitoring and higher levels of insider trading (Quevedo, 2025). While some studies highlight the benefits of accumulated expertise and firm-specific knowledge, others argue that extended tenure may reduce director independence and increase familiarity with management. As audit committee members become more closely connected to management over time, their willingness to challenge managerial decisions may decline, potentially weakening monitoring effectiveness. Therefore, the study predicts H1c: audit committee tenure is positively associated with the likelihood of restatement.
+
+## 3.2 Market Response to Financial Restatements
+Financial restatements occur at a non-negligible rate. Official data from the Public Company Accounting Oversight Board reveals that from 2005-2024, annually there have been 3% of "Big R" financial restatements, as disclosed via SEC Form 8-K Item 4.02 (PCOAB, 2025). Out of those restatements, 30% of them had their auditors changed in the previous years, while in comparison the rate of auditor change across all firm is 11% (PCOAB, 2025), suggesting a correlation between poorer audit quality and restatements. With a finding of systematic price adjustment and trading adjustments before and after restatements, it is expected that traders in the stock market will incorporate such restatements information when trading (Olibe, Rezaee, & Strawser, 2025).
+
+### 3.2.1 Stock Prices Following Financial Restatements
+Since it has been established that traders do incorporate information in relation to restatements in their trading, that leaves us to assess the stock prices in the market after restatements. With significant negative average cumulative abnormal return observed for the three-day window surrounding the day of announcement, this suggests that there would be a decrease in stock prices following restatements (Gondhalekar et al., 2012). In fact, similar pattern can also be observed in the banking industry, where there had been a decrease in stock price, with a maximum of 19.9% decrease, in the period following the selected restatement announcements (Marsh & Roman, 2018). However, we should be careful to jump to that conclusion, since there is also evidence suggesting that the degree of market reaction might depend on the difficulty in estimation for the restated items (Salavei, 2010). Also, there seems to be no study as to how the frequency of financial restatements a company has made correlate to the overall change in stock prices following the restatements. Therefore, the study predicts H2a: higher frequency of restatement means a more negative impact on stock prices.
+
+### 3.2.2 Audit Committee Quality and Market Reactions
+While it has been said that there is a negative relationship between the occurrence of restatements and the independence level of the audit committee (Abbott et al., 2004) and that there would be a negative impact on stock prices after restatement as discussed above, it leads us to speculate whether there is any relationship between the quality of the audit committee, and the market reaction following the restatements. Logically, with a better audit committee, it is less likely for a firm to have to make financial restatements, and therefore there is a less negative impact on the stock prices after restatements. Therefore, the study predicts H2b: weaker audit committee quality is associated with negative market reactions to restatements.
+
+## 3.3 Hypothesis
+
+***Main Hypothesis 1: Audit committee characteristics are associated with the likelihood of financial restatements.***
+
+**Sub-Hypothesis 1a:**
+Audit committee independence is negatively associated with the likelihood of restatement
+
+**Sub-Hypothesis 1b:**
+Audit committee busyness is positively associated with the likelihood of restatement
+    
+**Sub-Hypothesis 1c:**
+Audit committee tenure is positively associated with the likelihood of restatement\
+
+***Main Hypothesis 2: Negative impact on stock prices with more restatements and poor audit committee quality.***
+
+**Sub-Hypothesis 2a:**
+Higher frequency of restatement means a more negative impact on stock prices
+
+**Sub-Hypothesis 2b:**
+Weaker audit committee quality is associated with negative market reactions to restatements
+
+\newpage
+
+# 4. Data and methodology
+
+## 4.1 Sample and Data Description
+
+### 4.1.1 ISS Directors (US)
+The ISS directors (US) database provides director-level corporate governance information for publicly listed US companies. Detailed information regarding board membership, committee assignments, director classifications, external directorships, and director tenure are included. These variables hence help to construct the three audit committee quality measures in this study, which are audit committee independence, audit committee busyness and audit committee tenure.
+
+```{r, echo=FALSE}
+iss_variables <- data.frame(
+  Variables = c(
+    "COMPANY_ID",
+    "CUSIP",
+    "DIRECTOR_DETAIL_ID",
+    "AUDIT_MEMBERSHIP",
+    "CLASSIFICATION",
+    "OUTSIDE_PUBLIC_BOARDS",
+    "DIRSINCE",
+    "YEAR"
+  ),
+  Description = c(
+    "Company identifier",
+    "Company security identifier",
+    "Director identifier",
+    "Audit committee membership indicator",
+    "Director independence classification",
+    "Number of outside public board seats",
+    "Year service began",
+    "Fiscal year"
+  )
+)
+
+kable(
+  iss_variables,
+  format = "latex",
+  booktabs = TRUE,
+  caption = "Variables Extracted from ISS Directors (US)"
+  )%>%
+  kable_styling(latex_options = "HOLD_position")
+```
+After downloading the dataset, we have performed several data cleaning procedures. First, we have restricted the observations to audit committee members. Audit committee independence was calculated as the proportion of committee members classified as independent directors. Audit committee busyness was calculated as the proportion of audit committee members serving for three or more outside public company boards. Audit committee tenure was computed by taking the average number of years committee members had served on the board, calculated by subtracting the year service began from the fiscal year. Subsequently, director level observations were aggregated to the firm-year level. Accounting committee quality will be calculated using the audit committee independence and audit committee busyness variable from the data cleaning process, which shall be explained in further details at the section *Hypothesis 2 Variables*.
+
+### 4.1.2 Audit analytics – Financial Restatements
+The Audit Analytics Financial Restatements database provides information on financial restatement filings disclosed by publicly listed firms. Detailed information regarding restatement type, auditor characteristics, filing dates, affected reporting periods, and stock prices before and after restatements are included. These information are used to identify firm-year observations associated with financial restatements and to construct the big Four auditor control variable.
+
+```{r audit-variables-table, echo=FALSE, results='asis'}
+audit_variables <- data.frame(
+  Variable = c(
+    "COMPANY_FKEY",
+    "COMPANY_KEY",
+    "CUSIP_NUMBER",
+    "BEST_EDGAR_TICKER",
+    "NAME",
+    "CURR_AUD_NAME",
+    "RESTATEMENT_TYPE",
+    "FILE_DATE",
+    "RES_BEGIN_DATE",
+    "RES_END_DATE",
+    "DATE_OF_8K_402",
+    "MATCHQU_PRICE_CLOSE",
+    "PRIORQU_PRICE_CLOSE"
+  ),
+
+  Description = c(
+    "Company identifier",
+    "Company identifier",
+    "Security identifier",
+    "Firm ticker",
+    "Firm name",
+    "Current auditor name",
+    "Type of restatement",
+    "Filing date",
+    "Beginning of restatement period",
+    "End of restatement period",
+    "8-K disclosure date",
+    "Closing price for the quarter restatements being made",
+    "Closing price for the previous quarter"
+  )
+)
+
+kable(
+  audit_variables,
+  format = "latex",
+  booktabs = TRUE,
+  caption = "Variables Extracted from Audit Analytics Financial Restatements",
+  align = c("l", "l")
+  )%>%
+  kable_styling(latex_options = "HOLD_position")
+```
+For the purpose of hypothesis 1, we have performed several data cleaning procedures with respect to the identification of restatement events and the construction of a firm-year restatement indicator. Restatement observations were aggregated to the firm-year level, with firm-years experiencing one or more financial restatement assigned a value of “1” and all other firm-years assigned a value of “0” after merging with the full sample. Auditor names were used to identify whether the firm was audited by one of the Big Four audit firms, namely Deloitte, PwC, EY, or KPMG.
+
+For the purpose of hypothesis 2, we have performed several data cleaning procedures with respect to the stock prices relevant to the restatements and creation of new variables permitting easier data manipulation and merging. "matchqu_price_close" and "priorqu_price_close" were used to calculate the price responses after restatements were made. The NA, infinite values, and values that is beyond +200% and -200% after the calculation will then be filtered out to ensure a smooth analysis at the later stage and avoid distortion of the results by outliers. A column of year data will be created to allow year-by-year comparison. "best_edgar_sticker" was renamed to "sticker" for easier data merging in sub-hypothesis 2b.
+
+### 4.1.3 Compustat
+Compustat provides information regarding firm-level accounting and financial statement information. This database was used to construct the control variables associated with firm size, profitability, leverage, market valuation, and financial performance.
+
+```{r, echo=FALSE}
+compustat_variables <- data.frame(
+  Variables = c(
+    "GVKEY",
+    "CUSIP",
+    "TIC",
+    "CONM",
+    "FYEAR",
+    "DATADATE",
+    "AT",
+    "NI",
+    "LT",
+    "CEQ",
+    "PRCC_F",
+    "CSHO",
+    "SIC"
+  ),
+
+  Description = c(
+    "Global company identifier",
+    "Security identifier",
+    "Ticker symbol",
+    "Company name",
+    "Fiscal year",
+    "Financial statement date",
+    "Total assets",
+    "Net income",
+    "Total liabilities",
+    "Common equity",
+    "Fiscal year-end closing price",
+    "Common shares outstanding",
+    "Industry classification code"
+  )
+)
+
+kable(
+  compustat_variables,
+  format = "latex",
+  booktabs = TRUE,
+  caption = "Variables Extracted from Compustat Fundamentals Annual",
+  align = c("l", "l")
+  ) %>%
+  kable_styling(latex_options = "HOLD_position")
+```
+Firm size was measured using the natural logarithm of total assets, profitability was measured using the ROA (return on assets), leverage was measured with the equation of (total liabilities / total assets), market-to-book ratio was calculated as the ratio of market equity (PRCC_F × CSHO) to book equity (CEQ). Moreover, a loss indicator variable was created to identify firms with reported negative net income.
+
+### 4.1.4 Data Merging
+As all databases use different identifiers and reporting structures, data merging is essential before obtaining the final sample.
+
+First, the ISS Directors data set was transformed from director-level observations into firm-year observations. After sample restriction to audit committee members, we were able to calculate audit committee independence, audit committee busyness, and audit committee tenure at the company-year level. Therefore, the resulting data set shows one observation per firm-year, together with audit committee quality measures, company identifiers and CUSIP information.
+
+Second, firm-level accounting information was extracted from Compustat Fundamentals Annual. By using standard accounting definitions, control variables, which are firm size, profitability, leverage, market-to-book ratio and loss status were constructed. Moreover, to facilitate the matching across datasets, we have retained multiple company identifiers, including GVKEY, CUSIP, and fiscal year.
+
+Therefore, the ISS Directors data set was merged with the Compustat data set by using the first eight digits of the CUSIP identifier (CUSIP8) and fiscal year. The first eight digits identified the security while excluded the check digit, and the use of CUSIP8 is consistent with common practice in accounting and corporate governance research. After the data merging, there were approximately 28,165 firm-year observations, of which approximately 85.9% successfully matched to Compustat records. This match rate is considered acceptable and comparable to prior studies that employ CUSIP-based merging procedures.The remaining unmatched observations were due to missing or inconsistent identifiers across data sources.
+
+Third, the Audit Analytics – Financial Restatements database has provided the information related to financial restatement. The restatement observations were aggregated to firm-year level. Moreover, a binary restatement indicator was created. Company fiscal years associated with one or more financial restatements were assigned a value of “1”, otherwise, “0”.
+
+Then, the Audit Analytics data set was merged with the ISS-Compustat data set using CUSIP identifiers and fiscal year. In order to improve matching accuracy, additional company identifiers including company key, ticker symbol, and CUSIP number were retained throughout the data preparation process.
+
+Following the data merging process, observations lacking Compustat financial information necessary for constructing control variables were excluded from the regression sample. As a result, the final merged dataset contained 24,204 firm-year observations. After excluding observations with missing values in key control variables, the final regression sample contained 23,469 firm-year observations. Out of these 23,469 observations, 2,320 firm-years were associated with financial restatements and 21,149 non-restatement firm-years. This final sample was then used in all descriptive statistics, correlation analysis and logistic regression tests related to Hypothesis 1.
+
+With the stand-alone cleaned ISS Directors dataset, audit committee quality can hence be calculated for the purpose of sub-hypothesis 2b. To allow a study of the relationship between audit committee quality and the market volatility following restatements, the cleaned Audit Analytics dataset, which contains the prices data, will be merged with the aforementioned cleaned ISS Directors dataset using ticker.
+
+## 4.2 Variable Measurement
+
+### 4.2.1 Hypothesis 1 Variables
+This study examines the relationship between audit committee quality and the likelihood of financial restatements. The dependent variable, independent variables, and control variables are defined as follows.
+
+**Dependent variable: restatement indicator (RESTATED)**
+RESTATED is a binary indicator variable that measures whether a firm experiences a financial restatement during a given fiscal year. The financial restatement information is obtained from the Audit Analytics Financial Restatements database. If the firm is associated with one or more financial restatement events during the fiscal year, “1” will be assigned, otherwise, “0”. Financial restatement is a typical indicator of poor financial reporting quality as this indicates that previously issued financial statements contained material errors, omissions, or misapplications of accounting standards.
+
+**Independent variable: Audit committee independence (ac_independence)**
+Ac_independence is calculated for each company-year as the number of independent audit committee members divided by the total number of audit committee members. Director independence is identified by the ISS Directors (US) classification variable. Directors who were classified as independent directors or independent non-executive directors were treated as independent, while all other remaining classifications were treated as non-independent. A high value of ac_independence indicates a greater degree of independence within the audit committee, and hence are expected to reflect stronger monitoring of financial reporting activities.
+
+**Independent variable: audit committee busyness (ac_busyness)**
+Audit committee members were considered as busy if they simultaneously hold three or more outside public-company board positions. With reference from prior literature, directors with multiple external directorships were treated as busy due to the potential time constraints associated with serving multiple boards. Hence, ac_busyness is calculated as the number of busy audit committee members divided by the total number of audit committee members within a given company-year. A high value of ac_busyness indicates a large proportion of audit committee members with substantial outside commitments, which may limit the time available for monitoring management and overseeing financial reporting processes.
+
+**Independent variable: audit committee tenure (ac_tenure)**
+Audit committee tenure is measured as the average number of years audit committee members have served on the board. Director tenure is calculated as the difference between the fiscal year and the year in which the director first joined the board. Then, the average tenure across all audit committee members is computed for each company-year. The higher the ac_tenure, the greater the firm-specific experience and knowledge accumulated by audit committee members. While accumulated experience may improve monitoring effectiveness and oversight of financial reporting activities, lengthy tenure may also reduce director independence because of increased familiarity with management. Consequently, the overall effect of audit committee tenure on financial reporting quality remains an empirical issue.
+
+**Control variable: firm size (log_assets)**
+Firm size is measured as the natural logarithm of total assets obtained from Compustat. In general, as larger firms have more sophisticated internal control systems, greater governance resources and stronger regulatory oversight, firm size is commonly controlled in financial reporting studies. Moreover, larger firms face more complex business operations and accounting operations, which may enhance the probability of reporting errors. It shows that firm size may also influence the probability of financial restatements and should be controlled in the analysis.
+
+**Control variable: profitability (ROA)**
+ROA indicates a firm’s profitability, which is calculated by dividing net income by total assets (NI / AT). Firms with poor financial performance may face stronger incentives to manage earnings or engage in aggressive accounting practices, in order to meet market public expectations. Therefore, profitability may affect financial reporting quality and the likelihood of future restatements.
+
+**Control variable: Leverage**
+Leverage is measured as total liabilities divided by total assets (LT / AT). Firms with high leverage are often subject to debt covenants and increased financial pressure. Hence, managers may have greater incentive to manipulate financial results to avoid covenant violations and maintain favorable relationships with creditors.
+
+**Control variable: Market-to-Book ratio**
+Market-Book Ratio measures a firm’s market valuation relative to its book value of equity (PRCC_F x CSHO) / CEQ. This can be used as proxy for growth opportunities and market expectations. Firms with strong growth prospects may face greater pressure to maintain reported performance and satisfy investors’ expectations. Management may be motivated to influence financial reporting behavior and lead to risk of restatements.
+
+**Control variable: Loss indicator (Loss)**
+Loss is a binary indicator variable. When a firm reports negative net income during the fiscal year, a value of “1” will be assigned, otherwise, “0”. Firms with reported losses often face greater financial distress and increased pressure from investors, creditors and analysts. Therefore, they may have greater motivations to engage in earnings management or aggressive reporting practices, hence increasing the likelihood of financial reporting failures and restatements.
+
+**Control variable: Big Four Indicator (Big4)**
+Big4 is a binary indicator variable equal to one if the firm's auditor is one of the Big Four accounting firms, namely Deloitte, PricewaterhouseCoopers (PwC), Ernst & Young (EY), or KPMG, and zero otherwise. The variable is intended to capture differences in external audit quality. However, due to substantial missing observations, BIG4 is excluded from the final multivariate regression model.
+
+### 4.2.2 Hypothesis 2 Variables
+
+***Sub-hypothesis 2a:***
+
+*Dependent variable: Stock price percentage change*
+
+This will be calculated by:
+$$100 \times \left(\frac{\text{matchqu\_price\_close}}{\text{priorqu\_price\_close}} - 1\right)$$
+
+This allows a comparison between the closing price for the quarter the restatements was made, and the closing price for the immediately preceding quarter to show how the stock price or market responses to the restatement by the firm.\
+
+*Independent variable: Frequency of restatements*\
+
+***Sub-hypothesis 2b:***
+
+*Dependent variable: Stock price percentage change*
+
+The calculation will be the same as that in Sub-hypothesis 2a. Firm-wide averages and medians will be taken as appropriate.\
+
+*Independent variable: Audit committee quality*
+
+This will be calculated by:
+$$\text{ac\_quality} = Z(\text{ac\_independence}) - Z(\text{ac\_busyness})$$
+
+Where:
+
+$$Z(\text{ac\_independence})$$ refers to the z-score of the audit committee independence.
+
+$$Z(\text{ac\_busyness})$$ refers to the z-score of the audit committee busyness.\
+
+
+The audit committee quality is so calculated by standardization because the audit committee independence and busyness differs in the distribution and are in incommensurate scale. Moreover, the quality of an audit committee is higher when there are more independent committee member, and when the member is less busy with fewer boards to serve i.e. being able to focus on his duty in the relevant audit committee. We therefore set out the above formula.
+
+In the analysis, the audit committee independence and busyness will first be taken average and also median firm-wide. The audit committee quality will then be calculated according to the above formula, leaving us with average and median audit committee quality. The two will then be divided into 10 deciles, from the lowest score to the highest, before the stock price percentage change is being regressed on them to allow a study of the interested relationship.
+
+For the definition of the audit committee independence and busyness, please refer to the section *Hypothesis 1 Variables*.
+
+## 4.3 Empirical Models
+
+### 4.3.1 Logit Models for restatement likelihood (Hypothesis 1)
+A logistic regression analysis is adopted to examine the relationship between audit committee quality and financial reporting quality. RESTATED is used as a dependent binary variable, which takes a value of “1” for restatement firms and “0” otherwise. Logistic regression is adopted to estimate the probability of a financial restatement.
+Four separate logistic regression models are estimated to provide preliminary evidence for each audit committee characteristic. Each model examines the individual relationship between audit committee independence, audit committee busyness and audit committee tenure, and the likelihood of financial restatements. By using separate models, the effect of each audit committee characteristic can be observed independently before considering the combined effects of all variables. Model 4 examines the overall relationship between audit committee quality and financial restatement likelihood while controlling for firm-specific characteristics, a multivariate logistic regression model is estimated. The model simultaneously incorporates audit committee independence, audit committee busyness, audit committee tenure, and a set of control variables discussed in Section 4.2.1. 
+
+**Model 1: Testing the effect of audit committee independence**
+
+$$\log\left(\frac{P_{it}}{1-P_{it}}\right)
+=
+\beta_0 + \beta_1 AC\_INDEPENDENCE_{it}$$
+Where:
+
+- AC_INDEPENDENCE represents the proportion of independent directors serving on the audit committee.
+
+**Model 2: Testing the effect of audit committee busyness**
+
+$$\log\left(\frac{P_{it}}{1-P_{it}}\right)
+=
+\beta_0 + \beta_1 AC\_BUSYNESS_{it}$$
+Where:
+
+AC_BUSYNESS represents the proportion of audit committee members holding three or more outside public company board positions.
+
+**Model 3: Testing the effect of audit committee tenure**
+
+$$\log\left(\frac{P_{it}}{1-P_{it}}\right)
+=
+\beta_0 + \beta_1 AC\_TENURE_{it}$$
+Where:
+
+AC_TENURE represents the average year of service of audit committee members.
+
+To examine the overall association between audit committee quality and financial statement likelihood, a multivariate logistic regression model is estimated.\
+
+**Model 4:**
+
+$$\begin{aligned}
+\log\left(\frac{P_{it}}{1-P_{it}}\right)
+={}& \beta_0
++\beta_1 AC\_INDEPENDENCE_{it}\\
+&+\beta_2 AC\_BUSYNESS_{it}\\
+&+\beta_3 AC\_TENURE_{it}\\
+&+\beta_4 LOG\_ASSETS_{it}\\
+&+\beta_5 ROA_{it}\\
+&+\beta_6 LEVERAGE_{it}\\
+&+\beta_7 MTB_{it}\\
+&+\beta_8 LOSS_{it}
+\end{aligned}$$
+Where:
+
+- LOG_ASSETS is the natural logarithm of total assets.
+- ROA is return on assets.
+- LEVERAGE is total liabilities divided by total assets.
+- MTB is the market-to-book ratio.
+- LOSS is an indicator variable equal to 1 when a firm reports negative net income.
+
+The coefficients associated with audit committee independence, audit committee busyness, and audit committee tenure are of primary interest. The direction and statistical significance of these coefficients are used to evaluate Hypotheses H1a, H1b, and H1c. LOG_ASSETS, ROA, LEVERAGE, MTB, and LOSS are included as control variables to account for firm characteristics that may influence the likelihood of financial restatements.
+
+### 4.3.2 Ordinary Least Squares Models for the relationship between audit committee quality and price change following restatements (Sub-hypothesis 2b)
+
+A OLS regression analysis is adopted to examine the relationship between audit committee quality and the change in stock prices following restatements. This model incorporates the dependent variable of *Stock Price Percentage Change*, and the independent variable of *Audit Committee Quality* which will be divided into 10 deciles. 
+
+$$\text{Stock price \% change}=\sum_{i=1}^{10}\beta_i\times D_{i}+\epsilon$$
+
+Where:
+
+$$D_{i}$$ refers to the indicator variable of decile, for i = 1 to 10.
+
+$$\beta_i$$ refers to the coefficient of the decile variable, for i = 1 to 10.
+
+$$\epsilon$$ refers to the error term.\
+
+The average stock price percentage change will be regressed on the average audit committee quality. Likewise, the median stock price percentage change will be regressed on the median audit committee quality.
+
+\newpage
+
+# 5. Empirical Results and Discussion
+
+## 5.1 Results for Hypothesis 1
+
+### 5.1.1 Descriptive Statistics
+```{r, include=FALSE}
+master_h1_reg <- read_csv(
+  "/Users/lctb_4.1/Downloads/master_h1_regression.csv"
+)
+```
+
+```{r, echo=FALSE}
+library(psych)
+
+desc <- describe(
+  master_h1_reg %>%
+    select(
+      restated,
+      ac_independence,
+      ac_busyness,
+      ac_tenure,
+      log_assets,
+      roa,
+      leverage,
+      mtb,
+      loss,
+      big4
+    )
+)
+
+desc_table <- desc %>%
+  select(
+    n,
+    mean,
+    median,
+    sd,
+    min,
+    max
+  )
+
+kable(
+  round(desc_table, 3),
+  caption = "Descriptive Statistics for the variables used in the empirical analysis"
+  )
+```
+The final regression sample consists of 23,469 firm-year observations, including both restatement and non-restatement firms. The mean value of restated is 0.099, indicating that approximately 9.9% of the firm-year observations are associated with financial restatements during the sample period. Ultimately, the low percentage suggests that financial restatements represent a relatively infrequent but economically important even within the sample.
+ 
+The mean value of ac_dependence is 0.995 and the median value is 1.000. The relatively small standard deviation of 0.040 suggests that there is limited variation in audit committee independence across firms. These indicate that audit committees are almost entirely composed of independent directors in most sample firms. The results are consistent with the modern corporate governance practices and regulatory requirements which encourage independent audit committee oversight in publicly listed US companies.
+ 
+The mean value of ac_busyness is 0.070, indicating that approximately 7% of audit committee members hold three or more outside public company directorships. The median value of 0.000 shows that many firms do not have any audit committee members classified as busy directors. However, the maximum value of 1.000 shows that certain firms have audit committees entirely composed of busy directors who serve multiple outside boards.
+ 
+The mean value of ac_tenure is 7.229 years, and the median value is 6.667 years. These results suggest that audit committee members in general possess substantial firm-specific experience and familiarity with company operations and reporting processes. The maximum observed tenure is 40.333 years, which indicates that some firms maintain very long-serving audit committee members.
+ 
+Regarding the control variables, the mean value of log_assets is 8.444, which shows that the sample contains primarily medium-sized and large public firms. The mean value of ROA is 0.045, which indicates that firms in the sample generate positive earnings relative to their asset base on average. The mean leverage ratio of 0.571 implies that liabilities account for approximately 57.1% of total assets, reflecting a moderate level of financial leverage among sample firms. The average MTB ratio is 4.655, with a median value of 2.255. The substantial difference between the mean and median values suggests the presence of firms with exceptionally high growth opportunities or market valuations, resulting in a positively skewed distribution. The maximum value of 1290.720 further supports the existence of extreme observations. In addition, the mean value of loss is 0.133, indicating that approximately 13.3% of the sample observations report negative net income during the fiscal year. Lastly, the mean value of Big4 is 0.950, which suggests that approximately 95% of firms with available auditor information are audited by one of the Big Four accounting firms. This result is reasonable with the predominance of largely publicly listed firms within the sample and the dominance of Big Four accounting firms in the US public company audit market.
+ 
+The descriptive statistics present the substantial variation in audit committee busyness, tenure, and firm characteristics. In contrast, audit committee remains consistently high across the sample. These characteristics provide an appropriate foundation to further examine whether differences in audit committee quality are associated with the likelihood of financial restatements.
+
+\newpage
+
+### 5.1.2 Correlation Analysis
+```{r, echo=FALSE}
+cor_matrix <- cor(
+  master_h1_reg %>%
+    select(
+      restated,
+      ac_independence,
+      ac_busyness,
+      ac_tenure,
+      log_assets,
+      roa,
+      leverage,
+      mtb,
+      loss
+    ),
+  use = "pairwise.complete.obs"
+)
+
+cor_matrix <- round(cor_matrix, 3)
+
+cor_matrix[upper.tri(cor_matrix)] <- ""
+
+rownames(cor_matrix) <- c(
+  "(1) RESTATED",
+  "(2) AC_INDEPENDENCE",
+  "(3) AC_BUSYNESS",
+  "(4) AC_TENURE",
+  "(5) LOG_ASSETS",
+  "(6) ROA",
+  "(7) LEVERAGE",
+  "(8) MTB",
+  "(9) LOSS"
+)
+
+colnames(cor_matrix) <- c(
+  "(1)",
+  "(2)",
+  "(3)",
+  "(4)",
+  "(5)",
+  "(6)",
+  "(7)",
+  "(8)",
+  "(9)"
+)
+
+kable(
+  cor_matrix,
+  caption = "Correlation Matrix among the variables included in the regression analysis"
+  )
+```
+This correlation matrix provides preliminary evidence regarding the relationships between audit committee characteristics and financial restatement likelihood before the multivariate logistic regression analysis, while also allowing an assessment of potential multicollinearity issues prior to the logistic regression analysis.
+ 
+For hypothesis H1a, the correlation between restated (1) and ac_independence (2) is slightly negative, with a coefficient of -0.001. Although the magnitude of the correlation is relatively small, the negative direction is still consistent with the prediction that the more independent the audit committees are, the lower likelihood of financial restatements. The preliminary finding is consistent with the argument that independent directors may strengthen oversight of financial reporting process and enhance monitoring effectiveness.
+ 
+For hypothesis H1b, the correlation between restated (1) and ac_busyness (3) is positive, with a coefficient of 0.019. The positive direction is consistent with the expectation that audit committee members with multiple outside board commitments may face greater time constraints in carrying out their monitoring responsibilities effectively, hence leading to increasing likelihood of financial restatements.
+ 
+For hypothesis H1c, the correlation between restated (1) and ac_tenure (4) is positive, with a coefficient of 0.012. The positive direction is consistent with the prediction of hypothesis H1c, although the magnitude of the coefficient is very small and close to zero. Therefore, the correlation analysis provides limited preliminary evidence regarding the relationship between audit committee tenure and financial restatement likelihood.
+ 
+With respect to the control variables, none of the pairwise correlation coefficients exceed the commonly accepted threshold of 0.80. Therefore, severe multicollinearity is unlikely to be present among the explanatory variables. Overall, the correlation analysis provides preliminary evidence regarding the proposed hypotheses. However, the final assessment of hypothesis H1a, H1b and H1c is based on the multivariate logistic regression results presented in Section 5.1.3.
+
+\newpage
+
+### 5.1.3 Regression Results
+```{r, echo=FALSE, results="asis"}
+model1 <- glm(
+  restated ~ ac_independence,
+  family = binomial(),
+  data = master_h1_reg
+)
+
+model2 <- glm(
+  restated ~ ac_busyness,
+  family = binomial(),
+  data = master_h1_reg
+)
+
+model3 <- glm(
+  restated ~ ac_tenure,
+  family = binomial(),
+  data = master_h1_reg
+)
+
+model4 <- glm(
+  restated ~
+    ac_independence +
+    ac_busyness +
+    ac_tenure +
+    log_assets +
+    roa +
+    leverage +
+    mtb +
+    loss,
+  family = binomial(),
+  data = master_h1_reg
+)
+
+library(stargazer)
+
+stargazer(
+  model1,
+  model2,
+  model3,
+  model4,
+  type = "latex",
+  header = FALSE,
+  title = "Logistic Regression Results",
+  dep.var.labels = "RESTATED",
+  column.labels = c(
+    "Model 1",
+    "Model 2",
+    "Model 3",
+    "Model 4"
+  ),
+  digits = 3
+)
+```
+This table presents the logistic regression results by examining the relationship between audit committee characteristics and financial restatement likelihood.
+ 
+Model 1 to 3 report the individual effects of audit committee independence, audit committee busyness, and audit committee tenure respectively. Model 4 reports the full specification, which includes all audit committee variables and firm-level control variables.
+ 
+For hypothesis H1a, Model 1 exhibits a negative coefficient for ac_independece (-0.118), which is consistent with the predicted direction. However, after the introduction of control variables in Model 4, the coefficient remains close to zero and does not show a meaningful relationship with financial restatement likelihood. These findings suggest that audit committee independence alone does not appear to significantly influence the probability of financial restatements with the sample. Therefore, Hypothesis H1a is not supported.
+ 
+For hypothesis H1b, ac_busyness exhibits a positive coefficient in both Model 2 and Model 4. This positive relationship indicates that firms with busier audit committee members are more likely to experience financial restatements. This finding is consistent with the argument that directors serving on multiple outside boards may face time constraints, hence, reducing the effectiveness of their monitoring responsibilities. As a result, busy audit committee members may have less capacity to oversee the financial reporting process and identify reporting irregularities and material misstatements. Therefore, hypothesis H1b is supported.
+ 
+For hypothesis H1c, ac_tenure exhibits a positive coefficient in both Model 3 and Model 4. The positive direction is consistent with the prediction that audit committee tenure is positively associated with the likelihood of financial restatements. The result suggests that firms with longer-serving audit committee members may be more likely to experience financial restatements. There is one possible explanation for this result, is that although longer tenure allows directors accumulate firm-specific knowledge and experience, extended service may also increase familiarity with management and reduce the level of independent oversight provided by the audit committee. As directors become more closely connected to management, their willingness to challenge managerial decisions and reporting practices may decline. The coefficient remains positive after controlling for firm-specific characteristics, providing evidence consistent with the proposed relationship. Accordingly, the findings provide support for hypothesis H1c.
+ 
+Regarding control variables, LOG_ASSETS exhibits a negative relationship with financial restatement likelihood, which suggests that larger firms are generally less likely to experience financial reporting failures. ROA is also negatively associated with financial restatements, indicating that more profitable firms tend to exhibit stronger financial reporting quality. In contrast, LEVERAGE and LOSS are positively associated with financial restatement likelihood. These results imply that financially constrained firms and firms reporting losses may face greater reporting pressure and a higher risk of financial reporting problems. In addition, the coefficient on MTB shows the statistical insignificance, which suggests that growth opportunities do not appear to have a significant effect on financial restatement likelihood within the sample.
+ 
+Overall, the regression results support hypothesis H1b and H1c, while do not support hypothesis H1c. Among the three audit committee characteristics examined, audit committee busyness exhibits the strongest and most consistent relationship with financial restatement likelihood. The findings suggest that director workload and monitoring capacity play an important role in financial reporting quality, while extended audit committee tenure may reduce monitoring effectiveness through increased familiarity with management. Collectively, the results indicate that certain dimensions of audit committee quality are associated with financial reporting outcomes and should be considered when evaluating the effectiveness of corporate governance mechanisms.
+
+## 5.2 Results for Hypothesis 2
+
+### 5.2.1 Descriptive Statistics
+```{r, include=FALSE}
+restatement <- read_csv("/Users/lctb_4.1/Downloads/restatement.csv")
+```
+
+```{r, echo = FALSE}
+restate_cal <- restatement %>%
+  mutate(year=year(file_date),
+         pct_change = 100*(matchqu_price_close/priorqu_price_close -1)
+  ) %>%
+  filter(!is.na(pct_change)) %>%
+  filter(is.finite(pct_change)) %>%
+  filter(pct_change >= -200, pct_change <= 200) %>%
+  rename(ticker = best_edgar_ticker)
+```
+
+```{r, echo = FALSE}
+scatter <-
+  restate_cal %>%
+  group_by(company_key) %>%
+  mutate(
+    n_restatement = n()
+  ) %>%
+  ungroup() %>%
+  summarise(
+    avg_pct_change = mean(pct_change),
+    .by = n_restatement
+  )
+```
+
+```{r, echo = FALSE}
+ggplot(scatter, aes(x = n_restatement, y = avg_pct_change)) +
+  geom_point(color = "red", size = 3) +
+  labs(title = "Relationship: average % change in price and frequency of restatement",
+       x = "Frequency of restatement",
+       y = "% change") +
+  geom_hline(yintercept = 0) +
+  theme_minimal() +
+  coord_cartesian(ylim = c(-10, 10))
+```
+
+This scatter plot intends to find out what is the relationship between the average change in stock price after restatement, and the number of times a company's financial statements have to be restated. 
+
+It can be seen that from the plot that there is no particular trend. Even though there are initial negative reaction for the small counts from 1-4, there is no observable trend afterwards. More often than not there is an increase in stock price regardless of the frequency of restatements, with only a few exceptions.
+
+This may suggest that even if a company makes more restatements, its stock prices do not necessarily have a worse performance than those making less restatements. This does not support the hypothesis that more restatement leads to a more negative impact on stock prices. 
+
+\newpage
+
+```{r, echo = FALSE}
+top_10_restatement_count <-
+  restate_cal %>%
+  summarise(
+    n_restatement = n(),
+    .by = company_key
+  ) %>%
+  slice_max(n_restatement, n = 10)
+```
+
+```{r, echo = FALSE}
+bottom_10_restatement_count <-
+  restate_cal %>%
+  summarise(
+    n_restatement = n(),
+    .by = company_key
+  ) %>%
+  slice_min(n_restatement, n = 10)
+```
+
+```{r, echo = FALSE}
+topandbottom10 <-
+  restate_cal %>%
+  mutate(
+    top_or_bottom_10 = case_when(
+    company_key %in% top_10_restatement_count$company_key ~ "Top",
+    company_key %in% bottom_10_restatement_count$company_key ~ "Bottom")
+  ) %>%
+  filter(top_or_bottom_10 %in% c("Top","Bottom")) %>%
+  filter(year>=2004)%>%
+  summarise(
+    avg_pct_change = mean(pct_change, na.rm=TRUE),
+    median_pct_change = median(pct_change, na.rm=TRUE),
+    .by = c(top_or_bottom_10, year)
+  )
+```
+
+```{r, echo = FALSE}
+ggplot(topandbottom10, aes(x = year, y = avg_pct_change, colour=top_or_bottom_10)) +
+  geom_line() + 
+  geom_point(color = "red", size = 2) +
+  labs(
+    title = "Top and bottom 10 companies in restatements: average % change in price",
+    x = "Year",
+    y = "% Change"
+  ) +
+  theme_minimal() +
+  geom_hline(yintercept = 0)
+```
+
+This line graph shows a yearly comparison of the average percentage change in stock price following restatements. It compares the all time top 10 companies with the bottom 10 companies in terms of frequency of restatements.
+
+For the top 10 companies, on average the stock prices usually increases following restatements over the years. However, there have been decreases in stock prices on average for non-negligible number of years. It is so even if the data points, which are seemingly outliers, are ignored. In contrast, for the bottom 10 companies the stock prices usually decreases on average over the years. 
+
+This provides no evidence to our hypothesis that more restatements lead to, or at least correlate to, more negative impact on stock prices. Quite oppositely, similar to above, it seems that the stocks of firms with more restatements have a much better performance than those with less restatements. However, we should be careful with this conclusion since there are many other factors that come into play in terms of stock price changes.
+
+\newpage
+
+```{r, echo = FALSE}
+ggplot(topandbottom10, aes(x = year, y = median_pct_change, colour=top_or_bottom_10)) +
+  geom_line() + 
+  geom_point(color = "red", size = 2) +
+  labs(
+    title = "Top and bottom 10 companies in restatements: median % change in price",
+    x = "Year",
+    y = "% Change"
+  ) +
+  geom_hline(yintercept = 0) +
+  theme_minimal()
+```
+Similar to the previous graph, this line graph shows a yearly comparison of the median percentage change in stock prices following restatements. It is worth mentioning that the movement in prices is quite similar at the first half of the observed period.
+
+Among the top 10 companies, the median percentage change has no particular pattern, ignoring the outliers. Sometimes it increases, and sometimes it decreases. 
+
+In contrast, the median percentage change in prices among the bottom 10 companies are almost always negative, i.e. the stock prices almost always decrease following restatements. This line graph has a similar conclusion to the previous graph that the stocks of firms with more restatements do not necessarily performed badly after restatements, and it is quite possibly the opposite. Still, one should note that such a conclusion may only be valid within the top 10 and bottom 10 companies and may not persist if all observations are considered.
+
+Nonetheless, this provides no evidence to our hypothesis that more restatements means a more negative impact on stock prices.
+
+\newpage
+
+### 5.2.2 Regression Results
+```{r, include=FALSE}
+directors_clean <- read_csv("/Users/lctb_4.1/Downloads/iss_directors_clean.csv")
+```
+
+```{r, echo=FALSE}
+directors_cal <-
+  directors_clean %>%
+  summarise(
+    avg_ac_independence = mean(ac_independence),
+    median_ac_independence = median(ac_independence),
+    avg_ac_busyness = mean(ac_busyness),
+    median_ac_busyness = median(ac_busyness),
+    .by = ticker
+  ) %>%
+  mutate(
+    Z_avg_ac_independence = as.numeric(scale(avg_ac_independence)),
+    Z_median_ac_independence = as.numeric(scale(median_ac_independence)),
+    Z_avg_ac_busyness = as.numeric(scale(avg_ac_busyness)),
+    Z_median_ac_busyness = as.numeric(scale(median_ac_busyness))
+  ) %>%
+  mutate(
+    avg_ac_quality = Z_avg_ac_independence - Z_avg_ac_busyness,
+    median_ac_quality = Z_median_ac_independence - Z_median_ac_busyness
+  ) 
+```
+
+```{r, echo=FALSE}
+deciles <-
+  directors_cal %>%
+  filter(
+    is.finite(avg_ac_quality),
+    is.finite(median_ac_quality)
+  ) %>%
+  mutate(
+    deciles_avg_ac_quality = ntile(avg_ac_quality,10),
+    deciles_median_ac_quality = ntile(median_ac_quality,10)
+  )
+
+merge <-
+  restate_cal %>%
+  filter(year >= 2007,
+         year <= 2025) %>%
+  summarise(
+    avg_pct_change = mean(pct_change),
+    median_pct_change = median(pct_change),
+    .by = ticker
+  ) %>%
+  filter(!is.na(ticker)) %>%
+  left_join(
+    deciles,
+    by = "ticker"
+  ) %>%
+  filter(!is.na(deciles_avg_ac_quality)) %>%
+  filter(!is.na(deciles_median_ac_quality)) %>%
+  mutate(
+    deciles_avg_ac_quality = factor(deciles_avg_ac_quality),
+    deciles_median_ac_quality = factor(deciles_median_ac_quality)
+    ) 
+```
+
+```{r, results = "asis", echo = FALSE}
+reg1 <- lm(avg_pct_change ~ deciles_avg_ac_quality -1, data = merge)
+reg2 <- lm(median_pct_change ~ deciles_median_ac_quality -1, data = merge)
+
+stargazer(
+  reg1, 
+  header = FALSE,
+  type = "latex",
+  title = "Regressing average \\% change in stock price on average acccounting committee quality deciles"
+)
+```
+
+This table shows a an OLS regression examining the relationship between the decile of average audit committee quality and average stock price percentage change across the firms. Each coefficient represents the mean price change within that decile while the intercept is omitted. 
+
+There are only a few deciles which are statistically significant. For example, decile 2 is statistically significant at the confidence level for t test at 0.01, 0.05 and 0.1. It also has the largest positive coefficient. With a coefficient of 4.522, it means that for a firm whose audit committee quality falls within decile 2 the stock price after restatement on average increases by 4.522%. Statistically significant coefficient can also be seen in decile 3, 4, and 10, at different confidence level for the t test.
+
+From the regression result, there is no negative linear relationship which we expect to see as per the hypothesis. Within most of the audit committee quality decile, the average stock price percentage change is usually positive, meaning that regardless of the audit committee quality, the average stock price usually increases. Besides, there is no particular trend that can been across the deciles, i.e. there is no particular trend in stock price change across different level of audit committee quality.
+
+The overall model has a F-stat of 2.624, meaning that the model is statistically significant at the confidence level of 0.01. Even though it may be due to the fact that there are quite a lot of observations, it provides some evidence that there is at least some relationship between the level of audit committee quality and change in stock price. However, with a R-square of only 2.2%, it means that this model can only explain about 2.2% of the variability in stock price change. This is of course not surprising, as the change in stock price is exposed to many other factors, such as market condition, firm's earnings, or the industry the firm is within.
+
+\newpage
+
+```{r, results = "asis", echo = FALSE}
+stargazer(
+  reg2, 
+  header = FALSE,
+  type = "latex",
+  title = "Regressing median \\% change in stock price on median acccounting committee quality deciles"
+)
+```
+
+Similar to above, this table shows a an OLS regression examining the relationship between the decile of median audit committee quality and median stock price percentage change across the firms. Intercept is also omitted.
+
+There are, similarly, only a few deciles which are statistically significant. For example, decile 7 is statistically significant at the confidence level for t test at 0.01, 0.05 and 0.1. It also has the second largest positive coefficient. With a coefficient of 4.564, it means that for a firm whose audit committee quality falls within decile 7, the median stock price increase after restatement is 4.564%. Statistically significant effects can also be seen in decile 1 and 2, at different confidence level for the t test.
+
+From the regression result, there is no negative linear relationship which we expect to see as per the hypothesis. The median stock price change is usually positive regardless of the level of audit committee quality. There is also no observable trend in median stock price change across the level of audit committee quality.
+
+The overall model has a F-stat of 1,859, meaning that the model is statistically significant at the confidence level of 0.05. It might mean there is at least some relationship between the level of audit committee quality and change in stock price, even though it could all be due to the large sample size. Nonetheless, with a R-square of only 1.6%, it means that this model can only explain about 1.6% of the variability in stock price change.
+
+Therefore, regardless of whether the average or median is used, there is no negative linear relationship between the level of audit committee quality and the stock price change following restatements. There is no evidence to support our hypothesis.
+
+\newpage
+
+# 6. Conclusion
+
+## 6.1 Summary of findings
+
+**Hypothesis 1:**
+Overall, the findings provide a partial support to the hypothesis which predicted that the characteristics audit committee characteristics influence the likelihood of financial restatements. To be specific, only sub-hypothesis 1b and 1c is supported but not sub-hypothesis 1a. 
+
+There is a positive and consistent association of audit committee busyness with restatement likelihood across both the individual and full regression models, indicating that members with several directorships in several boards may face constraint in time which may impair their exercise of monitoring duties and reduce the quality of financial reporting. Similarly, audit committee tenure was positively associated with restatement likelihood, indicating that extended service may foster familiarity with management and weaken independent oversight despite the accumulation of knowledge and experience in audit oversight during the years serving the committee. In contrast, audit committee independence was not significantly related to restatement likelihood. It has a coefficient remaining close to zero after controlling for firm characteristic. With a mean of 0.995, it shows that the audit committees are almost entirely composed of independent directors and the insignificance may be due to the limited variation in independence across the sample.
+
+Among the three characteristics, busyness demonstrated the strongest and most consistent relationship with likelihood of restatements. Collectively, these results indicate that director workload and monitoring capacity have more decisive role in financial reporting quality than independence.\
+
+**Hypothesis 2:**
+Overall, the statistics and model provides no support for Hypothesis 2, which predicted a negative relationship between frequency of restatements and stock price reactions following restatements, and also between audit committee quality and stock price reactions following restatements.
+
+The scatter plot and yearly comparisons of top-10 versus bottom-10 restating firms revealed no systematic trend between restatement frequency and post-restatement price changes. If anything, from the yearly comparisons of top-10 versus bottom-10 restating firms, firms with more restatements generally performed better. However, such conclusion should be dealt with much caution since stock price changes can be exposed to various factors and such observation may not persist if all observations are included. It may well be that there is no general trend across all observations, just as what the scatter plot revealed.
+
+The OLS regressions across audit committee quality deciles showed no negative linear relationship in either the average or median. Most decile coefficients were positive, and only a few deciles were statistically significant. There is also no observable trend across deciles. Although both models were statistically significant overall, their explanatory power was minimal, indicating that audit committee quality only explains a little of the variation in stock price changes post-restatement, which may driven by other factors such as market, firm, and industry. Therefore, there is no relationship between the level of audit committee quality and the post-restatements change in prices. 
+
+## 6.2 Practical implications
+For regulators and policy-makers, since the results suggest that there is no relationship between audit committee independence and restatement likelihood, they should shift their focus on the busyness and tenure, which represents the monitoring capabilities. For example, they may mandate a disclosure of outside-board duties and a limitation on the length of tenure a member can served in the audit committee. Boards should also prioritize the member's availability and expertise in appointing members rather than familiarity. They should ensure a good mix between new and experienced members to ensure a good quality in the audit committee. 
+
+For investors and analysts, the busyness and tenure of the audit committee can be a significant indicator as to the restatement likelihood, which can be useful for risk assessment. However, they should be careful that more restatements and lower quality in the audit committee do not necessarily point towards a decrease in stock prices since there are abundant of factors affecting the prices. They should be wary that majority of the restatements is only due to ordinary books and records deficiencies, or simple accounting standard misapplications (Taub, 2006). These types of restatements has a much milder impact than those stemming from fraud (Cox and Weirich, 2002), meaning that even though traders incorporate restatements information, it might not actually have that much of an impact if it is just a simple error.
+
+## 6.3 Limitation and future research
+Whilst this paper provides useful insights into relationships regarding audit committee quality and financial reporting, there are various limitations to our research. First, only firms listed on the US stock exchanges are analyzed, with data obtained from ISS Directors, Audit Analytics, and Compustat. Hence, non-listed firms are excluded. Consequently, results may not fully applicable to non-listed firms and those operating in different jurisdictions. Further work could analyze firms in other countries to assess whether variations in company governance rules and environments impact on audit committee effectiveness. Also, only audit committee data between 2007 and 2025 is available, leading to a less comprehensive overview on the impact of audit committee quality on restatements and price changes post-restatement.
+
+Second, audit committee quality is analyzed based on measures relating to independence, busyness and tenure. Whilst useful, these do not necessarily fully capture all aspects of audit committee quality. Additional audit committee attributes, such as accounting knowledge, meeting frequency and proportion of directors attending meetings, may also affect financial reporting quality. Moreover, audit committee tenure was analyzed based on directors' years of board service rather than their actual years of audit committee membership. Future research could therefore additional audit committee attributes, together with more accurate audit committee length of service information, to provide a more comprehensive assessment of audit committee quality.
+
+As noted above, financial restatements are used as an indicator of financial reporting quality. However, not all instances of poor quality financial reporting lead to financial restatements. Indeed, financial restatements may also indicate that firms have stronger mechanisms for identifying and disclosing reporting problems, rather than solely indicating poor audit committee monitoring. Further, whilst associations between audit committee attributes and probability of financial restatement are identified through logistic regression analysis, causality is not demonstrated. Alternative indicators of financial reporting quality (for example, earnings management and internal control issues) could be analyzed in future work. More sophisticated analytical techniques could also be used to address potential endogeneity concerns.
+
+Finally, substantial missing auditor information prevents the inclusion of the Big Four auditor indicator in our final H1 regression model. Limited diversity in audit committee independence may also restrict our ability to identify its association with financial restatement likelihood. For analysis of stock market reactions, stock prices may also be impacted by other information released by firms close in time to when financial restatements are announced. Future research could incorporate more comprehensive data on auditors and additional audit committee characteristics to improve the measurement of governance quality. Furthermore, controlling for other company announcements occurring around restatement disclosure dates could improve the reliability of the event study results.
+
+\newpage
+
+# 7. References
+Abbott, L. J., Parker, S., & Peters, G. F. (2004). Audit committee characteristics and restatements. *AUDITING: A Journal of Practice & Theory*, *23*(1), 69–87. <https://doi.org/10.2308/aud.2004.23.1.69>
+
+ACCA. (2014). *Enhancing the value of the audit committee report*. <https://www.accaglobal.com/content/dam/acca/global/PDF-technical/audit-publications/tech-tp-etvoa.pdf>
+
+Bhuiyan, M. B. U., Opare, S., & Ahmed, Z. (2024). Does audit committee busyness affect financial restatement? Evidence from audit committee share ownership. *Australian Accounting Review*, *34*(1), 29–54. <https://doi.org/10.1111/auar.12416>
+
+Cox, R. A. K., & Weirich, T. R. (2002). The stock market reaction to fraudulent financial reporting. *Managerial Auditing Journal*, *17*(7), 374–382. <https://doi.org/10.1108/02686900210437471>
+
+Deloitte. (2025, December 22). *Audit committee role guide*. <https://www.deloitte.com/in/en/services/audit-assurance/solutions/audit-committee-role-guide.html>
+
+Fich, E. M., & Shivdasani, A. (2006). Are busy boards effective monitors? *The Journal of Finance*, *61*(2), 689–724. <https://doi.org/10.1111/j.1540-6261.2006.00852.x>
+
+Gondhalekar, V., Joshi, M., & McKendall, M. (2012). Short- and long-term share price reaction to announcements of financial restatements. *Advances in Financial Economics*, *15*, 149–172. <https://doi.org/10.1108/S1569-3732(2012)0000015008>
+
+Klein, A. (2002). Audit committee, board of director characteristics, and earnings management. *Journal of Accounting and Economics*, *33*(3), 375–400. <https://doi.org/10.1016/S0165-4101(02)00059-9>
+
+Marsh, W. B., & Roman, R. A. (2018). Bank financial restatements and market discipline. *Federal Reserve Bank of Kansas City Economic Review*, *103*(2), 25–53. <https://doi.org/10.18651/ER/2q18MarshRoman>
+
+Nipper, M. (2021). The role of audit committee chair tenure: A German perspective. *International Journal of Auditing*, *25*(3), 716–732. <https://doi.org/10.1111/ijau.12245>
+
+Olibe, K. O., Rezaee, Z., Strawser, J. W., & Strawser, W. R. (2026). Trading behavior and price adjustment following earnings restatement disclosures by US multinational corporations. *Journal of Corporate Accounting & Finance*, *37*(2), 148–161. <https://doi.org/10.1002/jcaf.70021>
+
+Palmrose, Z.-V., Richardson, V. J., & Scholz, S. (2004). Determinants of market reactions to restatement announcements. *Journal of Accounting and Economics*, *37*(1), 59–89. <https://doi.org/10.1016/j.jacceco.2003.06.003>
+
+Pomeroy, B., & Thornton, D. B. (2008). Meta-analysis and the accounting literature: The case of audit committee independence and financial reporting quality. *European Accounting Review*, *17*(2), 305–330. <https://doi.org/10.1080/09638180701819832>
+
+Public Company Accounting Oversight Board (PCAOB). (2025). *Financial restatements and auditor turnover* (Data Points). <https://pcaobus.org/economicandriskanalysis/data-points/dp04-2025-financial-restatements-auditor-turnover.pdf>
+
+Quevedo, R. V. (2025, October 31). Ensuring the independence of independent directors. *Daily Tribune*. <https://tribune.net.ph/2025/10/31/ensuring-the-independence-of-independent-directors>
+
+Rahman, N. S. & H. S. & A. (2019). Experience of audit committee members and audit quality. *European Accounting Review*, *28*(5), 947–975. <https://ideas.repec.org/a/taf/euract/v28y2019i5p947-975.html>
+
+Salavei, K. (2010). Implications of financial statement restatements of different items. *Applied Financial Economics*, *20*(11), 879–890. <https://doi.org/10.1080/09603101003689708>
+
+Taub, S. A. (2006). *Remarks regarding restatements before the Financial Executives International Meeting* [Speech transcript]. U.S. Securities and Exchange Commission. <https://www.sec.gov/newsroom/speeches-statements/spch111706sat-remarks-regarding-restatements-financial-executives-international-meeting#1>

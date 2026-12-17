@@ -1,0 +1,290 @@
+---
+title: "Audit Committees and Financial Reporting Quality"
+author:
+  - name: "Group 22 - Cheung Nga Man, Lam Ching Tin"
+primary_colour: "#000080"
+secondary_colour: "#ADD8E6"
+column_numbers: 4
+output: 
+  posterdown::posterdown_html:
+    self_contained: false
+knit: pagedown::chrome_print
+---
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+library(dplyr)
+library(knitr)
+library(stargazer)
+library(psych)
+library(stringdist)
+library(tidyverse)
+library(haven)
+library(lubridate)
+library(data.table)
+library(ggplot2)
+library(forcats)
+library(scales)
+library(kableExtra)
+```
+
+# Introduction
+- Financial statements’ reliability is essential to reduce information asymmetry between company management and external stakeholders.\
+
+- There has been persistent concern over financial reporting failures and financial restatements.\
+
+- Audit committees are responsible for overseeing financial reporting. However, having an audit committee does not guarantee an effective monitoring and hence this study examines three dimensions of audit committee characteristics.\
+
+- This study is also interested in the interaction of the restatement frequency and the audti committee quality, with the price changes post-restatement.
+
+# Hypothesis
+**Hypothesis 1:** Audit committee characteristics are associated with the likelihood of financial restatements.\
+
+- Sub-hypothesis 1a: Audit committee independence is negatively associated with the likelihood of restatement.\
+
+- Sub-hypothesis 1b: Audit committee busyness is positively associated with the likelihood of restatement.\
+    
+- Sub-Hypothesis 1c: Audit committee tenure is positively associated with the likelihood of restatement.\
+
+**Hypothesis 2:** Negative impact on stock prices with more restatements and poor audit committee quality.\
+
+- Sub-hypothesis 2a: Higher frequency of restatement means a more negative impact on stock prices.\
+
+- Sub-hypothesis 2b: Weaker audit committee quality is associated with negative market reactions to restatements
+
+# Hypothesis 1 Result
+***Logit model results for restatement likelihood***
+```{r, include=FALSE}
+master_h1_reg <- read_csv(
+  "/Users/lctb_4.1/Downloads/master_h1_regression.csv"
+)
+```
+
+```{r, echo=FALSE, results="asis"}
+model1 <- glm(
+  restated ~ ac_independence,
+  family = binomial(),
+  data = master_h1_reg
+)
+
+model2 <- glm(
+  restated ~ ac_busyness,
+  family = binomial(),
+  data = master_h1_reg
+)
+
+model3 <- glm(
+  restated ~ ac_tenure,
+  family = binomial(),
+  data = master_h1_reg
+)
+
+stargazer(
+  model1,
+  type = "html",
+  header = FALSE,
+  title = "Indepedence Model",
+  dep.var.labels = "RESTATED",
+  column.labels = c("Model 1"),
+  digits = 3
+)
+
+stargazer(
+  model2,
+  type = "html",
+  header = FALSE,
+  title = "Busyness Model",
+  dep.var.labels = "RESTATED",
+  column.labels = c("Model 2"),
+  digits = 3
+)
+
+stargazer(
+  model3,
+  type = "html",
+  header = FALSE,
+  title = "Tenure Model",
+  dep.var.labels = "RESTATED",
+  column.labels = c("Model 3"),
+  digits = 3
+)
+```
+**Conclusion:**\
+Audit committee busyness and longer tenure both significantly increase the likelihood of financial restatements, with busyness having the strongest effect. In contrast, audit committee independence shows no significant effect due to almost uniform independence across firms, suggesting that director workload and monitoring capacity are more decisive for financial reporting quality than independence.
+
+# Hypothesis 2 Result
+***Descriptive statistics for sub-hypothesis 2a:***
+```{r, include=FALSE}
+restatement <- read_csv("/Users/lctb_4.1/Downloads/restatement.csv")
+```
+
+```{r, echo = FALSE}
+restate_cal <- restatement %>%
+  mutate(year=year(file_date),
+         pct_change = 100*(matchqu_price_close/priorqu_price_close -1)
+  ) %>%
+  filter(!is.na(pct_change)) %>%
+  filter(is.finite(pct_change)) %>%
+  filter(pct_change >= -200, pct_change <= 200) %>%
+  rename(ticker = best_edgar_ticker)
+```
+
+```{r, echo = FALSE}
+scatter <-
+  restate_cal %>%
+  group_by(company_key) %>%
+  mutate(
+    n_restatement = n()
+  ) %>%
+  ungroup() %>%
+  summarise(
+    avg_pct_change = mean(pct_change),
+    .by = n_restatement
+  )
+```
+
+```{r, echo = FALSE, fig.width=8, fig.height=6, out.width="100%"}
+ggplot(scatter, aes(x = n_restatement, y = avg_pct_change)) +
+  geom_point(color = "red", size = 3) +
+  labs(title = "Relationship: average % change in price and frequency of restatement",
+       x = "Frequency of restatement",
+       y = "% change") +
+  geom_hline(yintercept = 0) +
+  theme_minimal() +
+  coord_cartesian(ylim = c(-10, 10))
+```
+
+```{r, echo = FALSE}
+top_10_restatement_count <-
+  restate_cal %>%
+  summarise(
+    n_restatement = n(),
+    .by = company_key
+  ) %>%
+  slice_max(n_restatement, n = 10)
+```
+
+```{r, echo = FALSE}
+bottom_10_restatement_count <-
+  restate_cal %>%
+  summarise(
+    n_restatement = n(),
+    .by = company_key
+  ) %>%
+  slice_min(n_restatement, n = 10)
+```
+
+```{r, echo = FALSE}
+topandbottom10 <-
+  restate_cal %>%
+  mutate(
+    top_or_bottom_10 = case_when(
+    company_key %in% top_10_restatement_count$company_key ~ "Top",
+    company_key %in% bottom_10_restatement_count$company_key ~ "Bottom")
+  ) %>%
+  filter(top_or_bottom_10 %in% c("Top","Bottom")) %>%
+  filter(year>=2004)%>%
+  summarise(
+    avg_pct_change = mean(pct_change, na.rm=TRUE),
+    median_pct_change = median(pct_change, na.rm=TRUE),
+    .by = c(top_or_bottom_10, year)
+  )
+```
+
+```{r, echo = FALSE, fig.width=8, fig.height=6, out.width="100%"}
+ggplot(topandbottom10, aes(x = year, y = median_pct_change, colour=top_or_bottom_10)) +
+  geom_line() + 
+  geom_point(color = "red", size = 2) +
+  labs(
+    title = "Top and bottom 10 companies in restatements: median % change in price",
+    x = "Year",
+    y = "% Change"
+  ) +
+  geom_hline(yintercept = 0) +
+  theme_minimal()
+```
+
+**Conclusion:**\
+There is no particular pattern between the frequency of restatements and the price changes following restatements.
+
+***OLS regression results for sub-hypothesis 2b:***
+```{r, include=FALSE}
+directors_clean <- read_csv("/Users/lctb_4.1/Downloads/iss_directors_clean.csv")
+```
+
+```{r, echo=FALSE}
+directors_cal <-
+  directors_clean %>%
+  summarise(
+    avg_ac_independence = mean(ac_independence),
+    median_ac_independence = median(ac_independence),
+    avg_ac_busyness = mean(ac_busyness),
+    median_ac_busyness = median(ac_busyness),
+    .by = ticker
+  ) %>%
+  mutate(
+    Z_avg_ac_independence = as.numeric(scale(avg_ac_independence)),
+    Z_median_ac_independence = as.numeric(scale(median_ac_independence)),
+    Z_avg_ac_busyness = as.numeric(scale(avg_ac_busyness)),
+    Z_median_ac_busyness = as.numeric(scale(median_ac_busyness))
+  ) %>%
+  mutate(
+    avg_ac_quality = Z_avg_ac_independence - Z_avg_ac_busyness,
+    median_ac_quality = Z_median_ac_independence - Z_median_ac_busyness
+  ) 
+```
+
+```{r, echo=FALSE}
+deciles <-
+  directors_cal %>%
+  filter(
+    is.finite(avg_ac_quality),
+    is.finite(median_ac_quality)
+  ) %>%
+  mutate(
+    deciles_avg_ac_quality = ntile(avg_ac_quality,10),
+    deciles_median_ac_quality = ntile(median_ac_quality,10)
+  )
+
+merge <-
+  restate_cal %>%
+  filter(year >= 2007,
+         year <= 2025) %>%
+  summarise(
+    avg_pct_change = mean(pct_change),
+    median_pct_change = median(pct_change),
+    .by = ticker
+  ) %>%
+  filter(!is.na(ticker)) %>%
+  left_join(
+    deciles,
+    by = "ticker"
+  ) %>%
+  filter(!is.na(deciles_avg_ac_quality)) %>%
+  filter(!is.na(deciles_median_ac_quality)) %>%
+  mutate(
+    deciles_avg_ac_quality = factor(deciles_avg_ac_quality),
+    deciles_median_ac_quality = factor(deciles_median_ac_quality)
+    ) 
+```
+
+```{r, results = "asis", echo = FALSE}
+reg1 <- lm(avg_pct_change ~ deciles_avg_ac_quality -1, data = merge)
+reg2 <- lm(median_pct_change ~ deciles_median_ac_quality -1, data = merge)
+
+stargazer(
+  reg1, 
+  header = FALSE,
+  type = "html",
+  title = "Regressing average \\% change in stock price on average acccounting committee quality deciles"
+)
+```
+
+**Conclusion:**\
+Most coefficients were positive and there are only a few deciles being statistically significant. Even though the model being statistically significant suggests that there might be some relationship between audit committee quality and post-restatement price changes, no particular pattern or trend can be observed across different level of audit committee quality. The weak explanatory power of the moderl might be due to stock prices being exposed to abundant of factors.
+
+# Practical Implication
+- **Regulators and Policy-makers:** They should shift their focus to busyness and tenure of a particular audit committee member when making regulations and laws.
+
+- **Board:** They should prioritize a person's availability and expertise rather than how long he or she has served the audit committee when appointing members.
+
+- **Investors and Analysts:** They should be wary that more restatements and lower quality in the audit committee do not necessarily point towards a decrease in stock prices when making trading decisions.
